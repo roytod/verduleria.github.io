@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Deudas - Frutería</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            background: white;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .client-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border-left: 4px solid #667eea;
+        }
+
+        .client-card h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-oro {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .badge-plata {
+            background: #6c757d;
+            color: white;
+        }
+
+        .badge-bronce {
+            background: #cd7f32;
+            color: white;
+        }
+
+        .debt-amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #dc3545;
+            margin-top: 5px;
+        }
+
+        .debt-amount.zero {
+            color: #28a745;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .product-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .product-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            flex: 1;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            flex: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .back-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .summary-card h2 {
+            font-size: 32px;
+            margin: 10px 0;
+        }
+
+        .debt-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .price-comparison {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍎 Control de Deudas</h1>
+            <p>Frutería y Verdulería</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" id="tabClientes">Clientes</button>
+            <button class="nav-tab" id="tabProductos">Productos</button>
+            <button class="nav-tab" id="tabExportar">Exportar</button>
+        </div>
+
+        <div class="content">
+            <div id="viewClientes" class="view active">
+                <button class="btn btn-primary" id="btnNuevoCliente">+ Nuevo Cliente</button>
+                <div id="listaClientes"></div>
+            </div>
+
+            <div id="viewProductos" class="view">
+                <button class="btn btn-primary" id="btnNuevoProducto">+ Nuevo Producto</button>
+                <div id="listaProductos"></div>
+            </div>
+
+            <div id="viewExportar" class="view">
+                <h2 style="margin-bottom: 20px;">Exportar Datos</h2>
+                <button class="btn btn-success" id="btnExportarExcel">📊 Descargar Excel</button>
+                <button class="btn btn-secondary" id="btnExportarJSON">💾 Backup JSON</button>
+                <div style="margin-top: 20px;">
+                    <label class="form-group">
+                        <span style="display: block; margin-bottom: 10px; font-weight: 600;">Importar Backup:</span>
+                        <input type="file" id="inputImportarJSON" accept=".json" style="border: none;">
+                    </label>
+                </div>
+            </div>
+
+            <div id="viewDetalle" class="view">
+                <button class="back-btn" id="btnVolver">← Volver</button>
+                <div id="contenidoDetalle"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalCliente" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Nuevo Cliente</div>
+            <div class="form-group">
+                <label>Nombre</label>
+                <input type="text" id="inputClienteNombre">
+            </div>
+            <div class="form-group">
+                <label>Rango</label>
+                <select id="inputClienteRango">
+                    <option value="oro">Oro</option>
+                    <option value="plata">Plata</option>
+                    <option value="bronce">Bronce</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" id="btnGuardarCliente">Guardar</button>
+            <button class="btn btn-secondary" id="btnCancelarCliente">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modalProducto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Nuevo Producto</div>
+            <div class="form-group">
+                <label>Nombre</label>
+                <input type="text" id="inputProductoNombre">
+            </div>
+            <div class="form-group">
+                <label>Unidad</label>
+                <select id="inputProductoUnidad">
+                    <option value="cajón">Cajón</option>
+                    <option value="medio cajón">Medio Cajón</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Precio Oro ($)</label>
+                <input type="number" id="inputPrecioOro">
+            </div>
+            <div class="form-group">
+                <label>Precio Plata ($)</label>
+                <input type="number" id="inputPrecioPlata">
+            </div>
+            <div class="form-group">
+                <label>Precio Bronce ($)</label>
+                <input type="number" id="inputPrecioBronce">
+            </div>
+            <button class="btn btn-primary" id="btnGuardarProducto">Guardar</button>
+            <button class="btn btn-secondary" id="btnCancelarProducto">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modalEditarProducto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Editar Producto</div>
+            <div class="form-group">
+                <label>Nombre</label>
+                <input type="text" id="inputEditarNombre">
+            </div>
+            <div class="form-group">
+                <label>Unidad</label>
+                <select id="inputEditarUnidad">
+                    <option value="cajón">Cajón</option>
+                    <option value="medio cajón">Medio Cajón</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Precio Oro ($)</label>
+                <input type="number" id="inputEditarPrecioOro">
+            </div>
+            <div class="form-group">
+                <label>Precio Plata ($)</label>
+                <input type="number" id="inputEditarPrecioPlata">
+            </div>
+            <div class="form-group">
+                <label>Precio Bronce ($)</label>
+                <input type="number" id="inputEditarPrecioBronce">
+            </div>
+            <button class="btn btn-primary" id="btnActualizarProducto">Actualizar</button>
+            <button class="btn btn-secondary" id="btnCancelarEditar">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modalDeuda" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Agregar Deuda</div>
+            <div class="form-group">
+                <label>Producto</label>
+                <select id="inputDeudaProducto"></select>
+            </div>
+            <div class="form-group">
+                <label>Cantidad</label>
+                <input type="number" id="inputDeudaCantidad" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label>Fecha de Venta</label>
+                <input type="date" id="inputDeudaFecha">
+            </div>
+            <button class="btn btn-primary" id="btnGuardarDeuda">Agregar</button>
+            <button class="btn btn-secondary" id="btnCancelarDeuda">Cancelar</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        const App = {
+            data: {
+                clientes: [],
+                productos: [],
+                deudas: []
+            },
+            currentClienteId: null,
+            currentProductoId: null,
+
+            init() {
+                this.loadData();
+                this.bindEvents();
+                this.renderClientes();
+                this.renderProductos();
+            },
+
+            bindEvents() {
+                document.getElementById('tabClientes').addEventListener('click', () => this.showView('viewClientes'));
+                document.getElementById('tabProductos').addEventListener('click', () => this.showView('viewProductos'));
+                document.getElementById('tabExportar').addEventListener('click', () => this.showView('viewExportar'));
+                document.getElementById('btnNuevoCliente').addEventListener('click', () => this.openModal('modalCliente'));
+                document.getElementById('btnNuevoProducto').addEventListener('click', () => this.openModal('modalProducto'));
+                document.getElementById('btnGuardarCliente').addEventListener('click', () => this.saveCliente());
+                document.getElementById('btnCancelarCliente').addEventListener('click', () => this.closeModal('modalCliente'));
+                document.getElementById('btnGuardarProducto').addEventListener('click', () => this.saveProducto());
+                document.getElementById('btnCancelarProducto').addEventListener('click', () => this.closeModal('modalProducto'));
+                document.getElementById('btnGuardarDeuda').addEventListener('click', () => this.saveDeuda());
+                document.getElementById('btnCancelarDeuda').addEventListener('click', () => this.closeModal('modalDeuda'));
+                document.getElementById('btnVolver').addEventListener('click', () => this.showView('viewClientes'));
+                document.getElementById('btnExportarExcel').addEventListener('click', () => this.exportExcel());
+                document.getElementById('btnExportarJSON').addEventListener('click', () => this.exportJSON());
+                document.getElementById('inputImportarJSON').addEventListener('change', (e) => this.importJSON(e));
+                document.getElementById('btnActualizarProducto').addEventListener('click', () => this.updateProducto());
+                document.getElementById('btnCancelarEditar').addEventListener('click', () => this.closeModal('modalEditarProducto'));
+            },
+
+            loadData() {
+                const saved = localStorage.getItem('fruteriaDatos');
+                if (saved) {
+                    this.data = JSON.parse(saved);
+                }
+            },
+
+            saveData() {
+                localStorage.setItem('fruteriaDatos', JSON.stringify(this.data));
+            },
+
+            showView(viewId) {
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.getElementById(viewId).classList.add('active');
+                
+                if (viewId === 'viewClientes') document.getElementById('tabClientes').classList.add('active');
+                if (viewId === 'viewProductos') document.getElementById('tabProductos').classList.add('active');
+                if (viewId === 'viewExportar') document.getElementById('tabExportar').classList.add('active');
+            },
+
+            openModal(modalId) {
+                document.getElementById(modalId).classList.add('active');
+            },
+
+            closeModal(modalId) {
+                document.getElementById(modalId).classList.remove('active');
+            },
+
+            saveCliente() {
+                const nombre = document.getElementById('inputClienteNombre').value.trim();
+                const rango = document.getElementById('inputClienteRango').value;
+                
+                if (!nombre) {
+                    alert('Ingrese un nombre');
+                    return;
+                }
+                
+                this.data.clientes.push({
+                    id: Date.now(),
+                    nombre,
+                    rango
+                });
+                
+                this.saveData();
+                this.renderClientes();
+                this.closeModal('modalCliente');
+                document.getElementById('inputClienteNombre').value = '';
+            },
+
+            renderClientes() {
+                const container = document.getElementById('listaClientes');
+                
+                if (this.data.clientes.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No hay clientes</div>';
+                    return;
+                }
+                
+                container.innerHTML = this.data.clientes.map(c => {
+                    const deuda = this.calcularDeuda(c.id);
+                    return `
+                        <div class="client-card" onclick="App.verDetalle(${c.id})">
+                            <h3>${c.nombre}</h3>
+                            <span class="badge badge-${c.rango}">${c.rango.toUpperCase()}</span>
+                            <div class="debt-amount ${deuda === 0 ? 'zero' : ''}">
+                                ${deuda === 0 ? 'Sin deudas' : '$' + deuda.toLocaleString()}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            calcularDeuda(clienteId) {
+                const cliente = this.data.clientes.find(c => c.id === clienteId);
+                if (!cliente) return 0;
+                
+                return this.data.deudas
+                    .filter(d => d.clienteId === clienteId)
+                    .reduce((total, d) => {
+                        const prod = this.data.productos.find(p => p.id === d.productoId);
+                        if (!prod) return total;
+                        return total + (prod.precios[cliente.rango] * d.cantidad);
+                    }, 0);
+            },
+
+            verDetalle(clienteId) {
+                this.currentClienteId = clienteId;
+                const cliente = this.data.clientes.find(c => c.id === clienteId);
+                const deudas = this.data.deudas.filter(d => d.clienteId === clienteId);
+                const total = this.calcularDeuda(clienteId);
+                
+                let html = `
+                    <div class="summary-card">
+                        <p>${cliente.nombre}</p>
+                        <h2>${total.toLocaleString()}</h2>
+                        <p>Deuda Total</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="App.openModalDeuda()">+ Agregar Deuda</button>
+                    <button class="btn btn-danger" onclick="App.eliminarCliente(${clienteId})">Eliminar Cliente</button>
+                    <h3 style="margin: 20px 0 10px;">Deudas Pendientes</h3>
+                `;
+                
+                if (deudas.length === 0) {
+                    html += '<div class="empty-state">No hay deudas</div>';
+                } else {
+                    html += deudas.map(d => {
+                        const prod = this.data.productos.find(p => p.id === d.productoId);
+                        if (!prod) return '';
+                        
+                        const precioActual = prod.precios[cliente.rango];
+                        const totalVenta = d.precioVenta * d.cantidad;
+                        const totalActual = precioActual * d.cantidad;
+                        const dif = totalActual - totalVenta;
+                        
+                        return `
+                            <div class="debt-item">
+                                <h4>${prod.nombre}</h4>
+                                <p>${d.cantidad} ${prod.unidad}</p>
+                                <div class="price-comparison">
+                                    <div class="price-row">
+                                        <span>Precio de venta:</span>
+                                        <span>${totalVenta.toLocaleString()}</span>
+                                    </div>
+                                    <div class="price-row">
+                                        <span>Precio actual:</span>
+                                        <span>${totalActual.toLocaleString()}</span>
+                                    </div>
+                                    <div class="price-row">
+                                        <span>Diferencia:</span>
+                                        <span style="color: ${dif >= 0 ? '#dc3545' : '#28a745'}">
+                                            ${dif >= 0 ? '+' : ''}${dif.toLocaleString()}
+                                        </span>
+                                    </div>
+                                    <div style="margin-top: 8px; font-size: 12px; color: #6c757d;">
+                                        ${new Date(d.fecha).toLocaleDateString()}
+                                    </div>
+                                </div>
+                                <button class="btn btn-success" onclick="App.pagarDeuda(${d.id})">Pagar</button>
+                                <button class="delete-btn" onclick="App.eliminarDeuda(${d.id})">Eliminar</button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+                
+                document.getElementById('contenidoDetalle').innerHTML = html;
+                this.showView('viewDetalle');
+                this.renderClientes(); // Actualiza la lista de clientes
+            },
+
+            openModalDeuda() {
+                if (this.data.productos.length === 0) {
+                    alert('Primero agregue productos');
+                    return;
+                }
+                
+                const select = document.getElementById('inputDeudaProducto');
+                select.innerHTML = this.data.productos.map(p => 
+                    `<option value="${p.id}">${p.nombre} (${p.unidad})</option>`
+                ).join('');
+                
+                document.getElementById('inputDeudaFecha').value = new Date().toISOString().split('T')[0];
+                this.openModal('modalDeuda');
+            },
+
+            saveDeuda() {
+                const productoId = parseInt(document.getElementById('inputDeudaProducto').value);
+                const cantidad = parseInt(document.getElementById('inputDeudaCantidad').value);
+                const fecha = document.getElementById('inputDeudaFecha').value;
+                
+                if (!productoId || !cantidad || cantidad < 1) {
+                    alert('Complete los campos');
+                    return;
+                }
+                
+                const cliente = this.data.clientes.find(c => c.id === this.currentClienteId);
+                const producto = this.data.productos.find(p => p.id === productoId);
+                
+                this.data.deudas.push({
+                    id: Date.now(),
+                    clienteId: this.currentClienteId,
+                    productoId,
+                    cantidad,
+                    fecha,
+                    precioVenta: producto.precios[cliente.rango]
+                });
+                
+                this.saveData();
+                this.renderClientes(); // Actualiza la lista
+                this.closeModal('modalDeuda');
+                this.verDetalle(this.currentClienteId);
+            },
+
+            pagarDeuda(deudaId) {
+                if (!confirm('¿Marcar como pagada?')) return;
+                this.data.deudas = this.data.deudas.filter(d => d.id !== deudaId);
+                this.saveData();
+                this.renderClientes(); // Actualiza la lista
+                this.verDetalle(this.currentClienteId);
+            },
+
+            eliminarDeuda(deudaId) {
+                if (!confirm('¿Eliminar deuda?')) return;
+                this.data.deudas = this.data.deudas.filter(d => d.id !== deudaId);
+                this.saveData();
+                this.renderClientes(); // Actualiza la lista
+                this.verDetalle(this.currentClienteId);
+            },
+
+            eliminarCliente(clienteId) {
+                if (!confirm('¿Eliminar cliente y sus deudas?')) return;
+                this.data.clientes = this.data.clientes.filter(c => c.id !== clienteId);
+                this.data.deudas = this.data.deudas.filter(d => d.clienteId !== clienteId);
+                this.saveData();
+                this.renderClientes();
+                this.showView('viewClientes');
+            },
+
+            saveProducto() {
+                const nombre = document.getElementById('inputProductoNombre').value.trim();
+                const unidad = document.getElementById('inputProductoUnidad').value;
+                const oro = parseFloat(document.getElementById('inputPrecioOro').value) || 0;
+                const plata = parseFloat(document.getElementById('inputPrecioPlata').value) || 0;
+                const bronce = parseFloat(document.getElementById('inputPrecioBronce').value) || 0;
+                
+                if (!nombre) {
+                    alert('Ingrese un nombre');
+                    return;
+                }
+                
+                this.data.productos.push({
+                    id: Date.now(),
+                    nombre,
+                    unidad,
+                    precios: { oro, plata, bronce }
+                });
+                
+                this.saveData();
+                this.renderProductos();
+                this.closeModal('modalProducto');
+                document.getElementById('inputProductoNombre').value = '';
+                document.getElementById('inputPrecioOro').value = '';
+                document.getElementById('inputPrecioPlata').value = '';
+                document.getElementById('inputPrecioBronce').value = '';
+            },
+
+            renderProductos() {
+                const container = document.getElementById('listaProductos');
+                
+                if (this.data.productos.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No hay productos</div>';
+                    return;
+                }
+                
+                container.innerHTML = this.data.productos.map(p => `
+                    <div class="product-item">
+                        <strong>${p.nombre}</strong> (${p.unidad})<br>
+                        <small>Oro: ${p.precios.oro} | Plata: ${p.precios.plata} | Bronce: ${p.precios.bronce}</small>
+                        <div class="product-actions">
+                            <button class="btn-edit" onclick="App.editarProducto(${p.id})">Editar</button>
+                            <button class="delete-btn" onclick="App.eliminarProducto(${p.id})">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            eliminarProducto(productoId) {
+                if (!confirm('¿Eliminar producto?')) return;
+                this.data.productos = this.data.productos.filter(p => p.id !== productoId);
+                this.data.deudas = this.data.deudas.filter(d => d.productoId !== productoId);
+                this.saveData();
+                this.renderProductos();
+            },
+
+            editarProducto(productoId) {
+                this.currentProductoId = productoId;
+                const producto = this.data.productos.find(p => p.id === productoId);
+                
+                document.getElementById('inputEditarNombre').value = producto.nombre;
+                document.getElementById('inputEditarUnidad').value = producto.unidad;
+                document.getElementById('inputEditarPrecioOro').value = producto.precios.oro;
+                document.getElementById('inputEditarPrecioPlata').value = producto.precios.plata;
+                document.getElementById('inputEditarPrecioBronce').value = producto.precios.bronce;
+                
+                this.openModal('modalEditarProducto');
+            },
+
+            updateProducto() {
+                const nombre = document.getElementById('inputEditarNombre').value.trim();
+                const unidad = document.getElementById('inputEditarUnidad').value;
+                const oro = parseFloat(document.getElementById('inputEditarPrecioOro').value) || 0;
+                const plata = parseFloat(document.getElementById('inputEditarPrecioPlata').value) || 0;
+                const bronce = parseFloat(document.getElementById('inputEditarPrecioBronce').value) || 0;
+                
+                if (!nombre) {
+                    alert('Ingrese un nombre');
+                    return;
+                }
+                
+                const producto = this.data.productos.find(p => p.id === this.currentProductoId);
+                producto.nombre = nombre;
+                producto.unidad = unidad;
+                producto.precios = { oro, plata, bronce };
+                
+                this.saveData();
+                this.renderProductos();
+                this.closeModal('modalEditarProducto');
+            },
+
+            exportExcel() {
+                const wb = XLSX.utils.book_new();
+                
+                const clientesData = this.data.clientes.map(c => ({
+                    'Nombre': c.nombre,
+                    'Rango': c.rango.toUpperCase(),
+                    'Deuda': this.calcularDeuda(c.id)
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clientesData), 'Clientes');
+                
+                const deudasData = this.data.deudas.map(d => {
+                    const cli = this.data.clientes.find(c => c.id === d.clienteId);
+                    const prod = this.data.productos.find(p => p.id === d.productoId);
+                    const actual = prod.precios[cli.rango];
+                    return {
+                        'Cliente': cli.nombre,
+                        'Producto': prod.nombre,
+                        'Cantidad': d.cantidad,
+                        'Precio Venta': d.precioVenta,
+                        'Precio Actual': actual,
+                        'Total Venta': d.precioVenta * d.cantidad,
+                        'Total Actual': actual * d.cantidad,
+                        'Fecha': new Date(d.fecha).toLocaleDateString()
+                    };
+                });
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(deudasData), 'Deudas');
+                
+                const prodData = this.data.productos.map(p => ({
+                    'Producto': p.nombre,
+                    'Unidad': p.unidad,
+                    'Oro': p.precios.oro,
+                    'Plata': p.precios.plata,
+                    'Bronce': p.precios.bronce
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(prodData), 'Productos');
+                
+                XLSX.writeFile(wb, `deudas_${new Date().toISOString().split('T')[0]}.xlsx`);
+            },
+
+            exportJSON() {
+                const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `backup_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+            },
+
+            importJSON(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        this.data = JSON.parse(ev.target.result);
+                        this.saveData();
+                        this.renderClientes();
+                        this.renderProductos();
+                        alert('Datos importados correctamente');
+                    } catch (err) {
+                        alert('Error al importar');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>
